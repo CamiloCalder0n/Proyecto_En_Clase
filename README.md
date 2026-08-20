@@ -1,58 +1,208 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TechZone — Landing Page E-commerce con Laravel
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+<img src="public/img/perfil.jpg" alt="Foto de perfil de Camilo Calderón" width="180" align="right">
 
-## About Laravel
+**Autor:** Camilo Calderón
+**Asignatura:** Desarrollo Backend
+**Docente:** Fabián Enrique Suárez Carvajal
+**Universidad Autónoma de Bucaramanga** — Facultad de Ingeniería
+**Fecha:** 20 de agosto de 2026
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<br clear="right">
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+---
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## 📖 Descripción
 
-## Learning Laravel
+Aplicación web desarrollada con **Laravel 13** como parte del taller de rutas y controladores. El proyecto es una **landing page de e-commerce de tecnología** —celulares, audio, gafas inteligentes, micrófonos y laptops— construida sobre cuatro rutas, cada una con su vista **Blade** y un diseño propio en **CSS puro** (sin Bootstrap, sin Tailwind y sin ningún framework de estilos).
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+La dirección visual tiene identidad propia: **índigo profundo, violeta eléctrico y lima neón**, con tipografía de titular condensada, tarjetas de producto elevadas e iconografía **SVG dibujada a mano** (sin emojis ni librerías de iconos, para que se vea igual en cualquier sistema operativo).
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+Todavía **no hay base de datos de productos**: el catálogo vive como un arreglo de PHP dentro de los controladores, que es justo el alcance del taller.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+---
 
-## Agentic Development
+## 🗂️ Rutas del proyecto
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+| Ruta | Controlador | Vista | Contenido |
+|---|---|---|---|
+| `/` | `HomeController::__invoke` | `welcome.blade.php` | Landing: hero, categorías y destacados |
+| `/product` | `ProductController@index` | `product/index.blade.php` | Catálogo con filtros y 12 productos |
+| `/product/create` | `ProductController@create` | `product/create.blade.php` | Formulario para publicar un producto |
+| `/product/{idProduct}` | `ProductController@show` | `product/show.blade.php` | Detalle del producto |
+
+Las rutas de `product` están agrupadas con `Route::prefix('product')->controller(ProductController::class)`. El orden importa: `/product/create` se declara **antes** que `/product/{idProduct}`, porque si no, Laravel interpretaría la palabra `create` como un id.
+
+Las cuatro vistas son documentos HTML completos e independientes (sin `@extends`), comparten el mismo navbar y footer, y apuntan todas a la misma hoja de estilos `public/css/style.css`.
+
+---
+
+## ⚙️ Requisitos del sistema
+
+- **PHP** 8.3 o superior
+- **Composer** 2.x
+- **Git**
+- Un servidor local (XAMPP, Laragon, Herd o el servidor integrado de Laravel)
+
+> No hace falta **Node.js ni npm**. Ninguna de las cuatro vistas usa `@vite`: el CSS es un archivo plano en `public/css/`, así que no hay assets que compilar.
+
+---
+
+## 🚀 Instrucciones de instalación
+
+**1. Clonar el repositorio**
 
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/CamiloCalder0n/Proyecto_En_Clase.git
+cd Proyecto_En_Clase
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+**2. Instalar las dependencias de PHP**
 
-## Contributing
+```bash
+composer install
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+**3. Crear el archivo de entorno y generar la clave de la aplicación**
 
-## Code of Conduct
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+**4. Preparar la base de datos**
 
-## Security Vulnerabilities
+El proyecto usa **SQLite**, así que no hay que configurar ningún motor externo:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+touch database/database.sqlite
+php artisan migrate
+```
 
-## License
+> ⚠️ Este paso es **obligatorio** aunque los productos no vengan de la base de datos. El archivo `.env` trae `SESSION_DRIVER=database` y `CACHE_STORE=database`, así que Laravel necesita las tablas de sesiones y caché para poder responder cualquier petición.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+---
+
+## ▶️ Cómo ejecutar el proyecto
+
+```bash
+php artisan serve
+```
+
+Una vez iniciado, la aplicación queda disponible en **http://localhost:8000**:
+
+| URL | Página |
+|---|---|
+| http://localhost:8000/ | Landing principal |
+| http://localhost:8000/product | Catálogo de productos |
+| http://localhost:8000/product/create | Publicar un producto |
+| http://localhost:8000/product/3 | Detalle del producto 3 |
+
+Los ids válidos van del **1 al 12**. Cualquier otro id devuelve un **404**, controlado con `abort(404)` en el controlador.
+
+Para detener el servidor, presiona `Ctrl + C` en la terminal.
+
+---
+
+## 🩺 Solución de problemas
+
+| Problema | Causa | Solución |
+|---|---|---|
+| `No application encryption key has been specified` | Falta la clave de la aplicación | Ejecutar `php artisan key:generate` |
+| `database file does not exist` | No existe el archivo SQLite | Ejecutar `touch database/database.sqlite` y luego `php artisan migrate` |
+| `Table 'sessions' not found` | Faltan las migraciones | Ejecutar `php artisan migrate` |
+| La página se ve sin estilos | El navegador guardó una versión vieja | Recargar con `Cmd + Shift + R` (macOS) o `Ctrl + F5` |
+| Cambié un Blade y no se refleja | Vistas compiladas en caché | Ejecutar `php artisan view:clear` |
+| Las fotos de producto no cargan | Sin conexión a internet | Es normal: las imágenes vienen de Unsplash y cada una cae a un placeholder mediante `onerror` |
+
+---
+
+## 📁 Estructura relevante
+
+```
+Proyecto_En_Clase/
+├── app/
+│   └── Http/
+│       └── Controllers/
+│           ├── HomeController.php       # Landing (__invoke)
+│           └── ProductController.php    # Catálogo: arreglo de 12 productos
+├── public/
+│   ├── css/
+│   │   └── style.css                    # Hoja de estilos propia (sin frameworks)
+│   └── img/
+│       └── perfil.jpg                   # Foto de perfil
+├── resources/
+│   └── views/
+│       ├── welcome.blade.php            # Ruta /
+│       └── product/
+│           ├── index.blade.php          # Ruta /product
+│           ├── create.blade.php         # Ruta /product/create
+│           └── show.blade.php           # Ruta /product/{idProduct}
+└── routes/
+    └── web.php                          # Definición de las 4 rutas
+```
+
+---
+
+## 🧭 Proceso de desarrollo
+
+El proyecto se construyó de forma incremental, dejando un **commit independiente por cada avance significativo**, de modo que el historial refleje el proceso completo y no un único volcado final.
+
+```mermaid
+gitGraph
+   commit id: "1 · Instalación Laravel"
+   commit id: "2 · Rutas básicas"
+   commit id: "3 · Grupo de rutas"
+   commit id: "4 · Vistas y CSS"
+   commit id: "5 · README final"
+```
+
+### Historial de commits
+
+| # | Commit | Descripción | Qué se hizo |
+|---|---|---|---|
+| 1 | `4f14391` | Commit Inicial | Instalación del framework y primer commit del esqueleto |
+| 2 | `1fc3870` | Rutas Basicas | Creación de `HomeController` y `ProductController` y sus rutas en `web.php` |
+| 3 | `2deb4a5` | Grupo De Rutas | Refactor de las rutas de producto con `prefix()` y `controller()` |
+| 4 | `5c8be4a` | Mis Rutas Personalizadas | Las 4 vistas Blade, el catálogo de 12 productos y `public/css/style.css` |
+| 5 | — | README final | Documentación del proyecto, foto de perfil y proceso |
+
+### Etapas del trabajo
+
+**1. Configuración del entorno.** Instalación de Laravel 13, arranque del servidor con `php artisan serve` e inicialización del repositorio Git.
+
+**2. Definición de rutas.** Se creó `HomeController` como controlador invocable (`__invoke`) para la raíz, y `ProductController` con los métodos `index`, `create` y `show`. Al principio las rutas se declararon sueltas y luego se agruparon con `prefix()` y `controller()` para no repetir el prefijo ni el nombre de la clase.
+
+**3. Catálogo de datos.** Como el taller no incluye base de datos, el catálogo se resolvió con un arreglo privado de 12 productos dentro de `ProductController`, con las llaves `id`, `name`, `description`, `price`, `stock` y `url`. El método `show` busca el producto con `firstWhere` y lanza `abort(404)` si el id no existe.
+
+**4. Construcción de las vistas.** Se creó una vista Blade por ruta, cada una como documento HTML completo y con el mismo navbar y footer, enlazando la hoja de estilos con el helper `asset()`.
+
+**5. Diseño con CSS propio.** Se implementó `public/css/style.css` desde cero, organizado en diez secciones numeradas y apoyado en variables CSS para la paleta, los radios y las sombras.
+
+**6. Refinamiento visual.** Se le dio identidad propia a la marca, se reemplazaron todos los emojis por iconos SVG en línea y se ajustó el comportamiento responsive.
+
+**7. Documentación.** Redacción de este README con los requisitos, la instalación, la ejecución y el registro del proceso.
+
+---
+
+## 🎨 Detalles del diseño
+
+La hoja de estilos está organizada en secciones numeradas y construida sobre variables CSS:
+
+- **Paleta propia** en tres colores: índigo `#0f0a1e`, violeta eléctrico `#7b5cfa` y lima neón `#ccff4d`, este último reservado solo para acentos puntuales
+- **Navbar y footer idénticos** en las cuatro rutas, con la ruta activa marcada en una pastilla violeta
+- **Iconos SVG en línea** (rayo, lupa, carrito, camión, escudo y candado) dibujados con `currentColor`, sin emojis ni librerías externas
+- **Tarjetas de producto** con `min-height` en título y descripción, para que precios y botones queden alineados entre todas las tarjetas de una misma fila
+- **Imágenes con respaldo**: cada foto viene de Unsplash y lleva un `onerror` que carga un placeholder si falla la red
+- **Diseño responsive** con puntos de quiebre en 1200 px, 1024 px, 768 px y 640 px
+- **Sin caché obsoleta**: el enlace al CSS lleva `?v={{ filemtime(...) }}`, así el navegador vuelve a bajarlo cada vez que el archivo cambia
+
+---
+
+## 👤 Autor
+
+**Camilo Calderón**
+Estudiante de Ingeniería — Universidad Autónoma de Bucaramanga
+GitHub: [@CamiloCalder0n](https://github.com/CamiloCalder0n)
+
+Agosto de 2026

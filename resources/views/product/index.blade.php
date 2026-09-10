@@ -17,7 +17,7 @@
             {{-- Barra superior de resultados y orden --}}
             <div class="barra-resultados">
                 <p class="conteo-resultados">
-                    <strong>{{ count($products) }} resultados</strong> para "tecnología"
+                
                 </p>
                 <div class="orden">
                     <label for="orden">Ordenar por:</label>
@@ -42,9 +42,7 @@
 
                     <div class="filtro-grupo">
                         <h4>Categoría</h4>
-                        @foreach ($categorias as $categoria)
-                            <label><input type="checkbox"> {{ $categoria }}</label>
-                        @endforeach
+                    
                     </div>
 
                     <div class="filtro-grupo">

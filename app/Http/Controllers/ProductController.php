@@ -10,33 +10,27 @@ class ProductController extends Controller
 {
     public function index() //Listado de productos
     {
-        return view('product.index', [
-            // with('category') trae las categorías en una sola consulta extra
-            // en vez de una por producto (problema N+1).
-            'products'   => Product::with('category')->get(),
-            'categorias' => Category::orderBy('name')->pluck('name'),
-        ]);
+       // with('category') trae la categoria de una vez y evita una consulta por producto.
+       $products = Product::with('category')->get();
+       return view('product.index', compact('products'));
     }
 
     public function create(){ //Formulario para crear un producto, id, name, description, price, stock, url
-        return view('product.create', [
-            'categorias'  => Category::orderBy('name')->pluck('name'),
-            'siguienteId' => (Product::max('id') ?? 0) + 1,
-        ]);
+        $categorias  = Category::pluck('name');   // la vista imprime {{ $categoria }} directo
+        $siguienteId = (Product::max('id') ?? 0) + 1;
+
+        return view('product.create', compact('categorias', 'siguienteId'));
     }
 
     public function show($idProduct){ //Detalle de un producto, id, name, description, price, stock, url
-        // findOrFail lanza el 404 automáticamente si el id no existe.
         $product = Product::with('category')->findOrFail($idProduct);
 
-        // Fila de "relacionados": primero los de la misma categoría y,
-        // si no alcanzan para llenar las 4 tarjetas, se completa con otros del catálogo.
-        $otros = Product::with('category')->where('id', '!=', $product->id)->get();
-
-        $relacionados = $otros->where('category_id', $product->category_id)
-            ->concat($otros->where('category_id', '!=', $product->category_id))
+        // Otros productos de la misma categoria, sin repetir el que se esta viendo.
+        $relacionados = Product::with('category')
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
             ->take(4)
-            ->values();
+            ->get();
 
         return view('product.show', compact('product', 'relacionados'));
     }

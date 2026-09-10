@@ -15,6 +15,9 @@ return new class extends Migration
             $table->id();
             $table->integer('quantity');
             $table->timestamps();
+
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
+            $table->foreignId('product_id')->constrained('table_products')->onDelete('cascade');
         });
     }
 

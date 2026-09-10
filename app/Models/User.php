@@ -17,6 +17,12 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable;
 
+    // Un usuario tiene muchas líneas en su carrito.
+    public function cartItems()
+    {
+        return $this->hasMany(CartItem::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *

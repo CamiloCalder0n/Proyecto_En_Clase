@@ -15,8 +15,13 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->text('description');
-            $table->decimal('price');
+            $table->decimal('price', 12, 2);
+            $table->integer('stock')->default(0);
+            $table->string('url');
+            $table->decimal('rating', 2, 1)->default(0);
             $table->timestamps();
+
+            $table->foreignId('category_id')->constrained('table_categories')->onDelete('cascade');
         });
     }
 

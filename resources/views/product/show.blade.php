@@ -14,7 +14,7 @@
             <p class="migas">
                 <a href="{{ url('/') }}">Inicio</a> &rsaquo;
                 <a href="{{ url('/product') }}">Productos</a> &rsaquo;
-                <a href="{{ url('/product') }}">{{ $product['category'] }}</a> &rsaquo;
+                <a href="{{ url('/product') }}">{{ $product->category->name }}</a> &rsaquo;
                 {{ $product['name'] }}
             </p>
 
@@ -38,7 +38,7 @@
                 {{-- Columna 2: información --}}
                 <div class="info-producto">
                     <h1>{{ $product['name'] }}</h1>
-                    <a href="{{ url('/product') }}" class="marca">Visita la tienda de {{ $product['category'] }}</a>
+                    <a href="{{ url('/product') }}" class="marca">Visita la tienda de {{ $product->category->name }}</a>
 
                     <div class="estrellas">
                         @for ($i = 1; $i <= 5; $i++){{ $i <= round($product['rating']) ? '★' : '☆' }}@endfor
@@ -72,7 +72,7 @@
                         </tr>
                         <tr>
                             <th>Categoría</th>
-                            <td>{{ $product['category'] }}</td>
+                            <td>{{ $product->category->name }}</td>
                         </tr>
                         <tr>
                             <th>Precio</th>
@@ -145,7 +145,7 @@
                                          onerror="this.src='https://placehold.co/600x600/1c1435/ccff4d?text=TechZone'">
                                 </a>
 
-                                <span class="categoria-tag">{{ $relacionado['category'] }}</span>
+                                <span class="categoria-tag">{{ $relacionado->category->name }}</span>
 
                                 <a href="{{ url('/product/'.$relacionado['id']) }}">
                                     <h3>{{ $relacionado['name'] }}</h3>

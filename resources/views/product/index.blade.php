@@ -86,7 +86,7 @@
                                          onerror="this.src='https://placehold.co/600x600/1c1435/ccff4d?text=TechZone'">
                                 </a>
 
-                                <span class="categoria-tag">{{ $producto['category'] }}</span>
+                                <span class="categoria-tag">{{ $producto->category->name }}</span>
 
                                 <a href="{{ url('/product/'.$producto['id']) }}">
                                     <h3>{{ $producto['name'] }}</h3>

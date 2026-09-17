@@ -1,4 +1,4 @@
-# TechZone — Landing Page E-commerce con Laravel
+# TechZone — E-commerce con Laravel
 
 <img src="public/img/perfil.jpg" alt="Foto de perfil de Camilo Calderón" width="180" align="right">
 
@@ -6,7 +6,7 @@
 **Asignatura:** Desarrollo Backend
 **Docente:** Fabián Enrique Suárez Carvajal
 **Universidad Autónoma de Bucaramanga** — Facultad de Ingeniería
-**Fecha:** 20 de agosto de 2026
+**Última actualización:** 17 de septiembre de 2026
 
 <br clear="right">
 
@@ -14,26 +14,57 @@
 
 ## 📖 Descripción
 
-Aplicación web desarrollada con **Laravel 13** como parte del taller de rutas y controladores. El proyecto es una **landing page de e-commerce de tecnología** —celulares, audio, gafas inteligentes, micrófonos y laptops— construida sobre cuatro rutas, cada una con su vista **Blade** y un diseño propio en **CSS puro** (sin Bootstrap, sin Tailwind y sin ningún framework de estilos).
+Aplicación web construida con **Laravel 13**: una tienda de tecnología —celulares, audio,
+gafas inteligentes, micrófonos y laptops— con **CRUD completo de productos**,
+**autenticación de usuarios** y **seguridad por capas**.
 
-La dirección visual tiene identidad propia: **índigo profundo, violeta eléctrico y lima neón**, con tipografía de titular condensada, tarjetas de producto elevadas e iconografía **SVG dibujada a mano** (sin emojis ni librerías de iconos, para que se vea igual en cualquier sistema operativo).
+El diseño es **CSS puro**, escrito desde cero: sin Bootstrap, sin Tailwind y sin ningún
+framework de estilos. La identidad visual es propia — **índigo profundo, violeta eléctrico
+y lima neón**, con tipografía de titular condensada, tarjetas elevadas e iconografía
+**SVG dibujada a mano** (sin emojis ni librerías de iconos, para que se vea igual en
+cualquier sistema operativo).
 
-Todavía **no hay base de datos de productos**: el catálogo vive como un arreglo de PHP dentro de los controladores, que es justo el alcance del taller.
+El proyecto se construyó por talleres:
+
+| Taller | Qué se agregó |
+|---|---|
+| Rutas y controladores | Las 4 rutas, las vistas Blade y la hoja de estilos |
+| Base de datos | Migraciones, modelos, relaciones, factories y seeder |
+| **CRUD y autenticación** | Validación, CRUD completo, login/registro y protección de rutas |
 
 ---
 
 ## 🗂️ Rutas del proyecto
 
-| Ruta | Controlador | Vista | Contenido |
+### Productos
+
+| Método | Ruta | Nombre | Acceso |
 |---|---|---|---|
-| `/` | `HomeController::__invoke` | `welcome.blade.php` | Landing: hero, categorías y destacados |
-| `/product` | `ProductController@index` | `product/index.blade.php` | Catálogo con filtros y 12 productos |
-| `/product/create` | `ProductController@create` | `product/create.blade.php` | Formulario para publicar un producto |
-| `/product/{idProduct}` | `ProductController@show` | `product/show.blade.php` | Detalle del producto |
+| GET | `/` | — | 🌐 Público |
+| GET | `/product` | `product.index` | 🌐 Público |
+| GET | `/product/{product}` | `product.show` | 🌐 Público |
+| GET | `/product/create` | `product.create` | 🔒 Requiere sesión |
+| POST | `/product` | `product.store` | 🔒 Requiere sesión |
+| GET | `/product/{product}/edit` | `product.edit` | 🔒 Requiere sesión |
+| PUT | `/product/{product}` | `product.update` | 🔒 Requiere sesión |
+| DELETE | `/product/{product}` | `product.destroy` | 🔒 Requiere sesión |
 
-Las rutas de `product` están agrupadas con `Route::prefix('product')->controller(ProductController::class)`. El orden importa: `/product/create` se declara **antes** que `/product/{idProduct}`, porque si no, Laravel interpretaría la palabra `create` como un id.
+Las 7 rutas del CRUD se declaran con **`Route::resource`**, partido en dos bloques:
+uno público con `->only(['index', 'show'])` y otro con `->except([...])` dentro de
+`Route::middleware('auth')`.
 
-Las cuatro vistas son documentos HTML completos e independientes (sin `@extends`), comparten el mismo navbar y footer, y apuntan todas a la misma hoja de estilos `public/css/style.css`.
+> ⚠️ **El orden de los bloques importa.** El bloque protegido va **arriba** porque es el
+> que registra `/product/create`. Si fuera al revés, `/product/{product}` se declararía
+> primero y Laravel leería la palabra `create` como el id de un producto, devolviendo
+> un **404** en lugar de mandar al login.
+
+Se usa **`product` en singular** para que las URLs sigan siendo las mismas de los
+talleres anteriores y no se rompa ningún enlace del navbar ni del footer.
+
+### Autenticación
+
+Las provee **Laravel Breeze**: `/login`, `/register`, `/logout`, más recuperación de
+contraseña. `/dashboard` y `/profile` también quedan protegidas.
 
 ---
 
@@ -41,14 +72,13 @@ Las cuatro vistas son documentos HTML completos e independientes (sin `@extends`
 
 - **PHP** 8.3 o superior
 - **Composer** 2.x
+- **MySQL** 5.7+ / MariaDB (por ejemplo con XAMPP, Laragon o Herd)
+- **Node.js** y **npm** — necesarios desde que se instaló Breeze
 - **Git**
-- Un servidor local (XAMPP, Laragon, Herd o el servidor integrado de Laravel)
-
-> No hace falta **Node.js ni npm**. Ninguna de las cuatro vistas usa `@vite`: el CSS es un archivo plano en `public/css/`, así que no hay assets que compilar.
 
 ---
 
-## 🚀 Instrucciones de instalación
+## 🚀 Instalación
 
 **1. Clonar el repositorio**
 
@@ -57,63 +87,152 @@ git clone https://github.com/CamiloCalder0n/Proyecto_En_Clase.git
 cd Proyecto_En_Clase
 ```
 
-**2. Instalar las dependencias de PHP**
+**2. Instalar dependencias**
 
 ```bash
 composer install
+npm install && npm run build
 ```
 
-**3. Crear el archivo de entorno y generar la clave de la aplicación**
+**3. Archivo de entorno y clave de la aplicación**
 
 ```bash
 cp .env.example .env
 php artisan key:generate
 ```
 
-**4. Preparar la base de datos**
+**4. Crear la base de datos**
 
-El proyecto usa **SQLite**, así que no hay que configurar ningún motor externo:
+Crear una base llamada `db_ecommerce` (desde phpMyAdmin o por consola) y ajustar el `.env`:
 
-```bash
-touch database/database.sqlite
-php artisan migrate
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=db_ecommerce
+DB_USERNAME=root
+DB_PASSWORD=
+
+APP_LOCALE=es
+APP_FALLBACK_LOCALE=en
 ```
 
-> ⚠️ Este paso es **obligatorio** aunque los productos no vengan de la base de datos. El archivo `.env` trae `SESSION_DRIVER=database` y `CACHE_STORE=database`, así que Laravel necesita las tablas de sesiones y caché para poder responder cualquier petición.
+> `APP_LOCALE=es` es lo que hace que los mensajes de validación salgan en español.
+> El `FALLBACK` en inglés evita que aparezca una clave cruda si falta alguna traducción.
+
+**5. Migrar y sembrar datos de prueba**
+
+```bash
+php artisan migrate --seed
+```
+
+Esto crea las tablas y llena la base con **1002 categorías** y **100 productos**
+generados con factories, más un usuario de prueba.
 
 ---
 
-## ▶️ Cómo ejecutar el proyecto
+## ▶️ Ejecución
 
 ```bash
 php artisan serve
 ```
 
-Una vez iniciado, la aplicación queda disponible en **http://localhost:8000**:
-
 | URL | Página |
 |---|---|
 | http://localhost:8000/ | Landing principal |
-| http://localhost:8000/product | Catálogo de productos |
-| http://localhost:8000/product/create | Publicar un producto |
-| http://localhost:8000/product/3 | Detalle del producto 3 |
+| http://localhost:8000/product | Catálogo (paginado de 12 en 12) |
+| http://localhost:8000/product/1 | Detalle del producto 1 |
+| http://localhost:8000/register | Crear una cuenta |
+| http://localhost:8000/login | Iniciar sesión |
 
-Los ids válidos van del **1 al 12**. Cualquier otro id devuelve un **404**, controlado con `abort(404)` en el controlador.
-
-Para detener el servidor, presiona `Ctrl + C` en la terminal.
+Para publicar, editar o eliminar productos **hay que iniciar sesión**. Regístrate en
+`/register` y el navbar cambiará: aparecen "Vender", "+ Agregar producto" y los botones
+de **Editar** y **Eliminar** en cada tarjeta.
 
 ---
 
-## 🩺 Solución de problemas
+## 🗃️ Base de datos
 
-| Problema | Causa | Solución |
-|---|---|---|
-| `No application encryption key has been specified` | Falta la clave de la aplicación | Ejecutar `php artisan key:generate` |
-| `database file does not exist` | No existe el archivo SQLite | Ejecutar `touch database/database.sqlite` y luego `php artisan migrate` |
-| `Table 'sessions' not found` | Faltan las migraciones | Ejecutar `php artisan migrate` |
-| La página se ve sin estilos | El navegador guardó una versión vieja | Recargar con `Cmd + Shift + R` (macOS) o `Ctrl + F5` |
-| Cambié un Blade y no se refleja | Vistas compiladas en caché | Ejecutar `php artisan view:clear` |
-| Las fotos de producto no cargan | Sin conexión a internet | Es normal: las imágenes vienen de Unsplash y cada una cae a un placeholder mediante `onerror` |
+Las tablas del dominio llevan el prefijo **`table_`**, así que cada modelo declara su
+`$table` a mano.
+
+### `table_categories`
+| Columna | Tipo |
+|---|---|
+| id | bigint PK |
+| name | string |
+| description | text |
+| timestamps | |
+
+### `table_products`
+| Columna | Tipo |
+|---|---|
+| id | bigint PK |
+| name | string |
+| description | text |
+| price | decimal(12,2) |
+| stock | integer (default 0) |
+| url | string |
+| rating | decimal(2,1) (default 0) |
+| category_id | FK → `table_categories.id`, cascade |
+| timestamps | |
+
+### `table_cart_items`
+| Columna | Tipo |
+|---|---|
+| id | bigint PK |
+| quantity | integer |
+| user_id | FK → `users.id`, cascade |
+| product_id | FK → `table_products.id`, cascade |
+| timestamps | |
+
+### Relaciones
+
+```
+Category  1 ──── N  Product        Category::products()  /  Product::category()
+User      1 ──── N  CartItem       User::cartItems()     /  CartItem::user()
+Product   1 ──── N  CartItem                                CartItem::product()
+```
+
+---
+
+## 🔐 Cómo funciona la seguridad
+
+La protección está en **dos capas**, y solo una de ellas es real:
+
+**1. Servidor (la que protege).** El middleware `auth` sobre las rutas de escritura.
+Aunque alguien escriba `/product/5/edit` a mano o mande un POST con un token CSRF
+válido, si no hay sesión el servidor lo devuelve al login.
+
+**2. Interfaz (la que ordena).** Las directivas `@auth` y `@guest` esconden los botones
+de administrar y cambian el navbar según el estado de la sesión. Esto es **solo
+cosmético**: sin el middleware, ocultar un botón no impediría nada.
+
+---
+
+## ✅ Validación
+
+Las reglas viven centralizadas en `app/Http/Requests/ProductRequest.php`, fuera del
+controlador:
+
+| Campo | Regla |
+|---|---|
+| `name` | required, string, max 255 |
+| `description` | required, string |
+| `price` | required, numeric, min 0 |
+| `stock` | required, integer, min 0 |
+| `url` | required, url, max 255 |
+| `rating` | nullable, numeric, entre 0 y 5 |
+| `category_id` | required, **exists:table_categories,id** |
+
+> La regla de existencia apunta a **`table_categories`**, no a `categories`: la tabla
+> lleva prefijo. Con el nombre por defecto la validación fallaría siempre.
+
+El controlador recibe los datos ya limpios con `$request->validated()`, que entrega
+**solo** los campos que pasaron las reglas — nada de lo que venga de más en el formulario.
+
+Si la validación falla, el formulario vuelve con los mensajes en rojo bajo cada campo y
+conserva lo escrito gracias a `old()`.
 
 ---
 
@@ -122,80 +241,92 @@ Para detener el servidor, presiona `Ctrl + C` en la terminal.
 ```
 Proyecto_En_Clase/
 ├── app/
-│   └── Http/
-│       └── Controllers/
-│           ├── HomeController.php       # Landing (__invoke)
-│           └── ProductController.php    # Catálogo: arreglo de 12 productos
-├── public/
-│   ├── css/
-│   │   └── style.css                    # Hoja de estilos propia (sin frameworks)
-│   └── img/
-│       └── perfil.jpg                   # Foto de perfil
-├── resources/
-│   └── views/
-│       ├── welcome.blade.php            # Ruta /
-│       └── product/
-│           ├── index.blade.php          # Ruta /product
-│           ├── create.blade.php         # Ruta /product/create
-│           └── show.blade.php           # Ruta /product/{idProduct}
-└── routes/
-    └── web.php                          # Definición de las 4 rutas
+│   ├── Http/
+│   │   ├── Controllers/
+│   │   │   ├── Auth/                     # Login, registro, contraseñas (Breeze)
+│   │   │   ├── HomeController.php        # Landing (__invoke)
+│   │   │   ├── ProductController.php     # CRUD completo
+│   │   │   └── ProfileController.php     # Perfil (Breeze)
+│   │   └── Requests/
+│   │       └── ProductRequest.php        # Reglas de validación
+│   └── Models/                           # Product, Category, CartItem, User
+├── database/
+│   ├── factories/                        # CategoryFactory, ProductFactory
+│   ├── migrations/                       # table_categories, table_products, table_cart_items
+│   └── seeders/DatabaseSeeder.php
+├── docs/
+│   └── taller-crud-productos.md          # Enunciado del taller
+├── lang/es/                              # Mensajes de validación en español
+├── public/css/style.css                  # Hoja de estilos propia (sin frameworks)
+├── resources/views/
+│   ├── auth/                             # login y register con el diseño de TechZone
+│   ├── layout/                           # app, header y footer
+│   ├── product/                          # index, create, edit, show
+│   ├── vendor/pagination/techzone.blade  # Paginador con el CSS del proyecto
+│   └── welcome.blade.php
+├── routes/
+│   ├── auth.php                          # Rutas de Breeze
+│   └── web.php                           # Rutas públicas y protegidas
+└── CLAUDE.md                             # Contexto técnico del proyecto
 ```
 
 ---
 
 ## 🧭 Proceso de desarrollo
 
-El proyecto se construyó de forma incremental, dejando un **commit independiente por cada avance significativo**, de modo que el historial refleje el proceso completo y no un único volcado final.
+Un **commit independiente por cada avance**, para que el historial refleje el proceso.
 
-```mermaid
-gitGraph
-   commit id: "1 · Instalación Laravel"
-   commit id: "2 · Rutas básicas"
-   commit id: "3 · Grupo de rutas"
-   commit id: "4 · Vistas y CSS"
-   commit id: "5 · README final"
-```
+### Taller de CRUD y autenticación
 
-### Historial de commits
-
-| # | Commit | Descripción | Qué se hizo |
+| # | Commit | Paso del taller | Qué se hizo |
 |---|---|---|---|
-| 1 | `4f14391` | Commit Inicial | Instalación del framework y primer commit del esqueleto |
-| 2 | `1fc3870` | Rutas Basicas | Creación de `HomeController` y `ProductController` y sus rutas en `web.php` |
-| 3 | `2deb4a5` | Grupo De Rutas | Refactor de las rutas de producto con `prefix()` y `controller()` |
-| 4 | `5c8be4a` | Mis Rutas Personalizadas | Las 4 vistas Blade, el catálogo de 12 productos y `public/css/style.css` |
-| 5 | — | README final | Documentación del proyecto, foto de perfil y proceso |
+| 1 | `bfa8a01` | — | Enunciado del taller y contexto del proyecto |
+| 2 | `9102613` | Paso 1 | `ProductRequest`, `$fillable` y relaciones faltantes |
+| 3 | `75397fb` | Paso 2 | `Route::resource` y los 7 métodos del controlador |
+| 4 | `a2acd82` | Paso 3 | Formularios de crear y editar, eliminar y paginación real |
+| 5 | `c745407` | Paso 4 | Laravel Breeze, con login y registro restilizados |
+| 6 | `1921dd9` | Paso 5 | Middleware `auth` y directivas `@auth` / `@guest` |
 
-### Etapas del trabajo
+### Decisiones que vale la pena explicar
 
-**1. Configuración del entorno.** Instalación de Laravel 13, arranque del servidor con `php artisan serve` e inicialización del repositorio Git.
+**Asignación masiva.** `Product::create()` fallaba con `MassAssignmentException` hasta
+declarar `$fillable`. Eloquent bloquea por defecto llenar un modelo con un arreglo
+completo, justamente para que un campo de más en el formulario no llegue a la base.
 
-**2. Definición de rutas.** Se creó `HomeController` como controlador invocable (`__invoke`) para la raíz, y `ProductController` con los métodos `index`, `create` y `show`. Al principio las rutas se declararon sueltas y luego se agruparon con `prefix()` y `controller()` para no repetir el prefijo ni el nombre de la clase.
+**Carga ansiosa.** `index()` usa `Product::with('category')`. Sin eso, mostrar la
+categoría dentro del bucle lanzaría una consulta por producto — 101 consultas en vez
+de 2. Es el problema **N+1**.
 
-**3. Catálogo de datos.** Como el taller no incluye base de datos, el catálogo se resolvió con un arreglo privado de 12 productos dentro de `ProductController`, con las llaves `id`, `name`, `description`, `price`, `stock` y `url`. El método `show` busca el producto con `firstWhere` y lanza `abort(404)` si el id no existe.
+**Route Model Binding.** `show(Product $product)` recibe el modelo ya resuelto: Laravel
+lo busca por el id de la URL y lanza un 404 solo si no existe.
 
-**4. Construcción de las vistas.** Se creó una vista Blade por ruta, cada una como documento HTML completo y con el mismo navbar y footer, enlazando la hoja de estilos con el helper `asset()`.
+**Paginación propia.** `$products->links()` trae por defecto una plantilla pensada para
+Tailwind. Como aquí el CSS es propio, se escribió
+`resources/views/vendor/pagination/techzone.blade.php` reutilizando la clase
+`.paginacion` que ya existía.
 
-**5. Diseño con CSS propio.** Se implementó `public/css/style.css` desde cero, organizado en diez secciones numeradas y apoyado en variables CSS para la paleta, los radios y las sombras.
-
-**6. Refinamiento visual.** Se le dio identidad propia a la marca, se reemplazaron todos los emojis por iconos SVG en línea y se ajustó el comportamiento responsive.
-
-**7. Documentación.** Redacción de este README con los requisitos, la instalación, la ejecución y el registro del proceso.
+**Breeze sobrescribe archivos.** El instalador reemplaza `routes/web.php` completo. La
+forma segura de instalarlo es dejar el árbol de git limpio, correr el instalador,
+restaurar con `git checkout routes/web.php` y volver a pegar solo lo que Breeze
+necesita: la ruta `dashboard` (sin ella el login truena con `RouteNotFoundException`),
+las rutas de perfil y el `require __DIR__.'/auth.php'`.
 
 ---
 
-## 🎨 Detalles del diseño
+## 🩺 Solución de problemas
 
-La hoja de estilos está organizada en secciones numeradas y construida sobre variables CSS:
-
-- **Paleta propia** en tres colores: índigo `#0f0a1e`, violeta eléctrico `#7b5cfa` y lima neón `#ccff4d`, este último reservado solo para acentos puntuales
-- **Navbar y footer idénticos** en las cuatro rutas, con la ruta activa marcada en una pastilla violeta
-- **Iconos SVG en línea** (rayo, lupa, carrito, camión, escudo y candado) dibujados con `currentColor`, sin emojis ni librerías externas
-- **Tarjetas de producto** con `min-height` en título y descripción, para que precios y botones queden alineados entre todas las tarjetas de una misma fila
-- **Imágenes con respaldo**: cada foto viene de Unsplash y lleva un `onerror` que carga un placeholder si falla la red
-- **Diseño responsive** con puntos de quiebre en 1200 px, 1024 px, 768 px y 640 px
-- **Sin caché obsoleta**: el enlace al CSS lleva `?v={{ filemtime(...) }}`, así el navegador vuelve a bajarlo cada vez que el archivo cambia
+| Problema | Causa | Solución |
+|---|---|---|
+| `No application encryption key has been specified` | Falta la clave | `php artisan key:generate` |
+| `SQLSTATE[HY000] [1049] Unknown database` | No existe `db_ecommerce` | Crearla en phpMyAdmin y correr `php artisan migrate --seed` |
+| `MassAssignmentException` | Falta `$fillable` en el modelo | Verificar `app/Models/Product.php` |
+| `Vite manifest not found` | Faltan los assets de Breeze | `npm install && npm run build` |
+| Error **419** al enviar un formulario | Falta el token CSRF | Verificar que el `<form>` tenga `@csrf` |
+| Los mensajes de error salen en inglés | Falta el idioma | Poner `APP_LOCALE=es` en el `.env` |
+| `/product/create` devuelve 404 | Las rutas quedaron en mal orden | El bloque con `auth` va **antes** del público en `web.php` |
+| La página se ve sin estilos | Caché del navegador | Recargar con `Cmd + Shift + R` |
+| Cambié un Blade y no se refleja | Vistas compiladas | `php artisan view:clear` |
+| Las fotos no cargan | Las URLs de prueba son externas | Es normal: cada imagen cae a un placeholder con `onerror` |
 
 ---
 
@@ -204,5 +335,3 @@ La hoja de estilos está organizada en secciones numeradas y construida sobre va
 **Camilo Calderón**
 Estudiante de Ingeniería — Universidad Autónoma de Bucaramanga
 GitHub: [@CamiloCalder0n](https://github.com/CamiloCalder0n)
-
-Agosto de 2026

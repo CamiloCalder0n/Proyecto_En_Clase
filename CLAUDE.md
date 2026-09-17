@@ -20,10 +20,10 @@ descriptivos.
 Repo: `https://github.com/CamiloCalder0n/Proyecto_En_Clase`
 Rama de trabajo: **`mi-trabajo`** (la principal es `main`).
 
-**Taller en curso:** CRUD de productos + autenticación. El enunciado del docente está
-en `docs/taller-crud-productos.md`. ⚠️ Está escrito para un proyecto en blanco (tablas
-`categories`/`products`, rutas `products.*`, layout `layouts/app`), así que **no se
-copia literal**: la traducción a este proyecto está en la sección 11.
+**Último taller (terminado 17/09/2026):** CRUD de productos + autenticación.
+El enunciado del docente está en `docs/taller-crud-productos.md`. ⚠️ Está escrito para
+un proyecto en blanco (tablas `categories`/`products`, rutas `products.*`, layout
+`layouts/app`), así que **no se copia literal**: la traducción está en la sección 11.
 
 ---
 
@@ -34,8 +34,10 @@ copia literal**: la traducción a este proyecto está en la sección 11.
 | Laravel | **13.26.1** |
 | PHP | ^8.3 |
 | Base de datos | **MySQL** — `db_ecommerce` en `127.0.0.1:3306`, user `root`, sin password |
-| Frontend | **CSS puro** en `public/css/style.css` (1450 líneas). Sin Bootstrap, sin Tailwind, sin Vite |
-| Node / npm | **No se usa.** Ninguna vista tiene `@vite` |
+| Frontend | **CSS puro** en `public/css/style.css` (~1560 líneas). Sin Bootstrap ni Tailwind en las páginas propias |
+| Autenticación | **Laravel Breeze** ^2.4 (stack blade) |
+| Node / npm | **Sí se usa desde Breeze**: `npm install && npm run build` genera los assets de las vistas de Breeze. Las páginas propias del sitio no usan `@vite` |
+| Idioma | `APP_LOCALE=es` con `lang/es/` traducido; `APP_FALLBACK_LOCALE=en` |
 | phpMyAdmin | El usuario inspecciona la BD ahí (`localhost/phpmyadmin`) |
 
 Arrancar: `php artisan serve` → `http://127.0.0.1:8000`
@@ -96,49 +98,59 @@ categorías, `category_id` queda `null` y la FK revienta.
 
 ## 4. Modelos (`app/Models/`)
 
-| Modelo | Tabla | Relaciones definidas |
+| Modelo | Tabla | Relaciones |
 |---|---|---|
 | `Product` | `table_products` | `category()` → `belongsTo(Category)` |
-| `Category` | `table_categories` | **ninguna** |
-| `CartItem` | `table_cart_items` | **ninguna** |
+| `Category` | `table_categories` | `products()` → `hasMany(Product)` |
+| `CartItem` | `table_cart_items` | `user()`, `product()` → `belongsTo` |
 | `User` | `users` | `cartItems()` → `hasMany(CartItem)` |
 
-**Faltantes conocidos** (probable material del próximo taller):
-- `Category::products()` → `hasMany(Product)`
-- `CartItem::user()` y `CartItem::product()` → `belongsTo`
-- **Ningún modelo de dominio tiene `$fillable` ni `$guarded`.** En cuanto se
-  intente `Product::create($request->all())` va a lanzar
-  `MassAssignmentException`. Hay que agregar `$fillable` primero.
+Todos los modelos de dominio declaran `$fillable`. El de `Product` es:
+`name, description, price, stock, url, rating, category_id`.
+Sin esa lista, `Product::create()` lanza `MassAssignmentException`.
 
 ---
 
 ## 5. Rutas (`routes/web.php`)
 
 ```php
-Route::get('/', HomeController::class);                 // __invoke
+Route::get('/', HomeController::class);
 
-Route::prefix('product')->controller(ProductController::class)->group(function () {
-    Route::get('/',           'index');
-    Route::get('/create',     'create');
-    Route::get('/{idProduct}', 'show');
+// PROTEGIDO primero (registra /product/create)
+Route::middleware('auth')->group(function () {
+    Route::resource('product', ProductController::class)->except(['index', 'show']);
 });
+
+// PUBLICO despues
+Route::resource('product', ProductController::class)->only(['index', 'show']);
+
+Route::get('/dashboard', fn () => redirect()->route('product.index'))
+    ->middleware('auth')->name('dashboard');
+Route::middleware('auth')->group(function () { /* profile.edit/update/destroy */ });
+require __DIR__.'/auth.php';   // login, register, logout, contraseñas (Breeze)
 ```
 
-**Solo hay rutas GET.** No existen `store`, `edit`, `update` ni `destroy`.
+Nombres: `product.index`, `product.create`, `product.store`, `product.show`,
+`product.edit`, `product.update`, `product.destroy`. Singular, para conservar las
+URLs originales.
 
-⚠️ El orden importa: `/product/create` va **antes** que `/product/{idProduct}`,
-si no Laravel leería `create` como un id.
+⚠️ **El orden de los dos bloques es crítico.** El protegido va **arriba** porque
+registra `/product/create`. Al revés, `/product/{product}` se declara primero y
+Laravel lee `create` como un id → **404 en lugar de redirigir al login**. Ya pasó
+una vez; está comentado en el archivo.
 
 ---
 
 ## 6. Controladores (`app/Http/Controllers/`)
 
 ### `ProductController`
-- `index()` → `Product::with('category')->get()` como **`$products`**
-- `create()` → **`$categorias`** (`Category::pluck('name')`, son strings, la
-  vista imprime `{{ $categoria }}` directo) y **`$siguienteId`** (`max('id')+1`)
-- `show($idProduct)` → **`$product`** (`findOrFail`, da 404 limpio) y
-  **`$relacionados`** (misma categoría, excluye el actual, `take(4)`)
+Siete métodos. Usa `ProductRequest` en `store()` y `update()`.
+- `index()` → `Product::with('category')->latest('id')->paginate(12)` como **`$products`**
+- `create()` → **`$categorias`** (`Category::orderBy('name')->get()`, son objetos)
+- `store(ProductRequest $r)` → `Product::create($r->validated())` + redirect con `success`
+- `show(Product $product)` → **Route Model Binding**; pasa `$product` y `$relacionados`
+- `edit(Product $product)` → **`$product`** y **`$categorias`**
+- `update(ProductRequest $r, Product $p)` / `destroy(Product $p)` → redirect con `success`
 
 `with('category')` **no es opcional**: las vistas hacen `$producto->category->name`
 dentro del `@foreach`. Sin eager loading son 101 consultas en vez de 2 (N+1).
@@ -152,42 +164,37 @@ arreglos PHP hardcodeados, `$categorias` (6 con imágenes de Unsplash) y
 
 ## 7. Vistas (`resources/views/`)
 
-**Las 4 vistas ya usan el layout** (esto cambió; no quedan blades independientes):
-
 ```
-layout/app.blade.php      → <html>, @yield('titulo'), @yield('content'),
-                             @include header y footer, link al CSS con
-                             ?v={{ filemtime(...) }} para romper caché
-layout/header.blade.php   → navbar + subnav (marca la ruta activa con request()->is())
-layout/footer.blade.php   → footer de 4 columnas + legal
+layout/app.blade.php      → <html>, @yield, @include header/footer, link al CSS
+                             con ?v={{ filemtime(...) }}, y el bloque de
+                             mensaje flash session('success')
+layout/header.blade.php   → navbar con @auth / @guest + subnav
+layout/footer.blade.php   → footer de 4 columnas
 welcome.blade.php         → ruta /
-product/index.blade.php   → ruta /product
-product/create.blade.php  → ruta /product/create
-product/show.blade.php    → ruta /product/{idProduct}
+product/index.blade.php   → catálogo, tarjetas, acciones @auth, paginador
+product/create.blade.php  → formulario POST a product.store
+product/edit.blade.php    → formulario PUT a product.update
+product/show.blade.php    → ficha de detalle
+auth/login|register       → reescritas con el layout y el CSS del proyecto
+auth/(las otras 4)        → como las dejó Breeze, con Tailwind
+vendor/pagination/techzone.blade.php → paginador propio con la clase .paginacion
 ```
 
-Patrón de cada vista:
-```blade
-@extends('layout.app')
-@section('titulo', 'TechZone | ...')
-@section('content')
-    ...
-@endsection
-```
+Patrón: `@extends('layout.app')` + `@section('titulo', ...)` + `@section('content')`.
 
 ### Variables que espera cada vista (¡crítico!)
 | Vista | Variables |
 |---|---|
-| `welcome` | `$categorias`, `$destacados` |
-| `product/index` | `$products` |
-| `product/create` | `$categorias`, `$siguienteId` |
+| `welcome` | `$categorias` (arreglos), `$destacados` |
+| `product/index` | `$products` (paginador) |
+| `product/create` | `$categorias` (modelos Category) |
+| `product/edit` | `$product`, `$categorias` |
 | `product/show` | `$product`, `$relacionados` |
 
-### El formulario de `create` todavía es decorativo
-`<form onsubmit="return false;">` — **sin `action`, sin `method="POST"`, sin
-`@csrf`**. Los campos existen (`id`, `category`, `name`, `description`, `price`,
-`stock`, `url`) pero no envían nada. Es el punto de partida obvio para el taller
-de CRUD.
+### Clases propias añadidas al CSS en el taller
+`.aviso-exito`, `.aviso-error`, `.campo-error`, `.con-error`, `.acciones-card`,
+`.btn-accion`, `.btn-accion-borrar`, `.form-angosto`, `.campo-inline`,
+`.enlace-suave`, `.nav-boton`, `.paginacion .deshabilitado`.
 
 ---
 
@@ -222,6 +229,27 @@ nada. Arreglado haciendo que el controlador use los nombres que la vista espera.
 nunca está en el Blade — compara el `compact()` del controlador con la variable
 del `@foreach`.
 
+### `/product/create` devolvía 404 en vez de redirigir al login (17/09/2026)
+Al partir `Route::resource` en un bloque público y uno protegido, el público quedó
+primero, así que `GET /product/{product}` se registró **antes** que `/product/create`
+y Laravel leyó `create` como el id de un producto → `findOrFail('create')` → 404.
+**Regla:** en `web.php` el bloque con `middleware('auth')` va **arriba**, porque es
+el que declara `/product/create`.
+
+### Breeze sobrescribe archivos al instalarse (17/09/2026)
+`php artisan breeze:install blade` reemplaza `routes/web.php` **completo** y toca
+`welcome.blade.php`, `package.json`, `vite.config.js`, `resources/css/app.css` y
+`resources/js/app.js`. Se sobrevivió porque el árbol de git estaba limpio:
+`git checkout routes/web.php resources/views/welcome.blade.php` y luego se volvió a
+pegar a mano lo que Breeze sí necesita (ruta `dashboard`, rutas de perfil y el
+`require __DIR__.'/auth.php'`). Sin la ruta `dashboard` el login truena con
+`RouteNotFoundException`.
+
+### La validación del navegador puede tapar la del servidor (17/09/2026)
+Los inputs `type="number"` con `min`/`max` bloquean el envío antes de llegar a PHP.
+Para probar de verdad el `ProductRequest` hay que desactivarla:
+`form.noValidate = true` desde la consola o el script de pruebas.
+
 ### Mezcla de sintaxis array/objeto en las vistas
 Las vistas usan `$producto['name']` y `$producto->category->name` indistintamente.
 Funciona porque los modelos Eloquent implementan `ArrayAccess`. No es un error,
@@ -236,22 +264,29 @@ Si se toca esa zona, pasar a `== 0` o agregar `protected $casts`.
 
 ## 10. Estado y trabajo pendiente
 
-✅ Migraciones, modelos, factories y seeder funcionando
-✅ Las 4 vistas migradas al layout con `@extends`
-✅ Catálogo y detalle leyendo de MySQL (los 3 endpoints responden 200)
+**Taller de CRUD + autenticación: TERMINADO** (17/09/2026, 6 commits, `bfa8a01`..`1921dd9`)
+
+✅ Migraciones, modelos, factories y seeder
+✅ Las 4 vistas con `@extends` del layout
+✅ `$fillable` y todas las relaciones (`Category::products()`, `CartItem::user()`, `::product()`)
+✅ `ProductRequest` con las reglas centralizadas y mensajes en español
+✅ `Route::resource('product')` — 7 rutas con nombre, URLs intactas
+✅ CRUD completo: `store`, `edit`, `update`, `destroy` + Route Model Binding
+✅ Formularios de crear y editar con `@csrf`, `old()` y `@error`
+✅ Paginación real de 12 en 12 con plantilla propia (`vendor/pagination/techzone`)
+✅ Laravel Breeze: login, registro, logout, recuperación de contraseña
+✅ Login y registro reescritos con el CSS del proyecto
+✅ Middleware `auth` en las rutas de escritura + `@auth` / `@guest` en las vistas
+✅ Mensajes de validación en español (`lang/es/`, `APP_LOCALE=es`)
+✅ README actualizado
 
 ⬜ `HomeController` sigue con arreglos hardcodeados, no usa Eloquent
-⬜ No hay `$fillable` en `Product` / `Category` / `CartItem`
-⬜ El formulario de `create` no envía nada (falta `action`, `POST`, `@csrf`)
-⬜ No hay rutas ni métodos `store`, `edit`, `update`, `destroy`
-⬜ No hay validación (`$request->validate()` / Form Request)
-⬜ Faltan relaciones: `Category::products()`, `CartItem::user()`, `CartItem::product()`
-⬜ El catálogo trae los 100 productos de golpe, sin `paginate()`
 ⬜ Los filtros del sidebar y el `<select>` de orden en `/product` son decorativos
 ⬜ El buscador del navbar es decorativo
-⬜ **El `README.md` está desactualizado**: dice que los productos viven en un
-   arreglo PHP, que la BD es SQLite y que las vistas no usan `@extends`. Nada de
-   eso sigue siendo cierto. Actualizarlo es tarea pendiente.
+⬜ El carrito no existe: `CartItem` solo tiene su modelo y sus relaciones
+⬜ Las vistas de Breeze que no se restilizaron (recuperar contraseña, perfil,
+   `layouts/app`) siguen con Tailwind; nada del sitio enlaza a ellas salvo el
+   "¿Olvidaste tu contraseña?" del login
 
 ---
 

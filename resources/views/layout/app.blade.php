@@ -16,6 +16,13 @@
     @include('layout.header')
 
     <div class="container">
+        {{-- Mensaje de confirmación que dejan store(), update() y destroy() con ->with('success', ...) --}}
+        @if (session('success'))
+            <div class="contenedor">
+                <p class="aviso-exito">{{ session('success') }}</p>
+            </div>
+        @endif
+
         @yield('content')
     </div>
 

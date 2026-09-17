@@ -168,9 +168,21 @@
                 </section>
             @endif
 
-            <p style="margin-top:26px;">
-                <a href="{{ url('/product') }}" class="btn btn-primario">&larr; Volver al catálogo</a>
-            </p>
+            <div class="acciones-form" style="margin-top:26px;border-top:none;padding-top:0;">
+                <a href="{{ route('product.index') }}" class="btn btn-primario">&larr; Volver al catálogo</a>
+
+                {{-- Administrar este producto: solo con sesión iniciada --}}
+                @auth
+                    <a href="{{ route('product.edit', $product) }}" class="btn btn-cancelar">Editar producto</a>
+
+                    <form action="{{ route('product.destroy', $product) }}" method="POST"
+                          onsubmit="return confirm('¿Eliminar &quot;{{ $product->name }}&quot;? Esta acción no se puede deshacer.')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-cancelar">Eliminar producto</button>
+                    </form>
+                @endauth
+            </div>
 
         </div>
     </main>

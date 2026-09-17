@@ -7,10 +7,31 @@ use App\Http\Controllers\ProfileController;
 
 Route::get('/', HomeController::class ); // MOSTRAR LA PÁGINA PRINCIPAL LANDING ECOMMERCE
 
-// Una sola linea declara las 7 rutas del CRUD y les pone nombre (product.index,
-// product.store, product.edit...). Se usa 'product' en singular para conservar
-// las URLs que ya tenia el proyecto: /product, /product/create, /product/7
-Route::resource('product', ProductController::class);
+/* ------------------------------------------------------------------
+   PRODUCTOS: acceso publico vs acceso restringido
+   Se usa 'product' en singular para conservar las URLs que ya tenia el
+   proyecto: /product, /product/create, /product/7
+   ------------------------------------------------------------------ */
+
+// --- ACCESO RESTRINGIDO (requiere iniciar sesion) ---
+// Todo lo que crea, modifica o borra queda detras del middleware auth.
+// Esta es la proteccion de verdad: aunque alguien escriba la URL a mano,
+// el servidor lo devuelve al login. El @auth de las vistas solo esconde
+// los botones, no protege nada.
+//
+// OJO CON EL ORDEN: este bloque va ARRIBA del publico a proposito, porque
+// registra /product/create. Si fuera al reves, /product/{product} se
+// declararia primero y Laravel leeria "create" como el id de un producto,
+// devolviendo un 404 en vez de mandar al login.
+Route::middleware('auth')->group(function () {
+    Route::resource('product', ProductController::class)
+        ->except(['index', 'show']);
+});
+
+// --- ACCESO PUBLICO (solo consulta) ---
+// Cualquier visitante puede ver el catalogo y el detalle de un producto.
+Route::resource('product', ProductController::class)
+    ->only(['index', 'show']);
 
 
 /* ------------------------------------------------------------------

@@ -30,9 +30,17 @@
                         <option>Mejor calificados</option>
                         <option>Novedades</option>
                     </select>
-                    <a href="{{ url('/product/create') }}" class="btn btn-primario" style="padding:8px 18px;font-size:13px;">
-                        + Agregar producto
-                    </a>
+                    @auth
+                        <a href="{{ route('product.create') }}" class="btn btn-primario" style="padding:8px 18px;font-size:13px;">
+                            + Agregar producto
+                        </a>
+                    @endauth
+
+                    @guest
+                        <a href="{{ route('login') }}" class="btn btn-cancelar" style="padding:8px 18px;font-size:13px;">
+                            Inicia sesión para vender
+                        </a>
+                    @endguest
                 </div>
             </div>
 
@@ -114,18 +122,22 @@
                                     <button class="btn-card" type="button" style="margin-top:10px;">Ver detalle</button>
                                 </a>
 
-                                {{-- Acciones de administración del producto --}}
-                                <div class="acciones-card">
-                                    <a href="{{ route('product.edit', $producto) }}" class="btn-accion">Editar</a>
+                                {{-- Acciones de administración: ocultas para los visitantes.
+                                     Esto es solo cosmético; quien protege de verdad es el
+                                     middleware auth de las rutas. --}}
+                                @auth
+                                    <div class="acciones-card">
+                                        <a href="{{ route('product.edit', $producto) }}" class="btn-accion">Editar</a>
 
-                                    {{-- Un enlace no puede enviar DELETE: toca un formulario con @method --}}
-                                    <form action="{{ route('product.destroy', $producto) }}" method="POST"
-                                          onsubmit="return confirm('¿Eliminar &quot;{{ $producto->name }}&quot;? Esta acción no se puede deshacer.')">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-accion btn-accion-borrar">Eliminar</button>
-                                    </form>
-                                </div>
+                                        {{-- Un enlace no puede enviar DELETE: toca un formulario con @method --}}
+                                        <form action="{{ route('product.destroy', $producto) }}" method="POST"
+                                              onsubmit="return confirm('¿Eliminar &quot;{{ $producto->name }}&quot;? Esta acción no se puede deshacer.')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn-accion btn-accion-borrar">Eliminar</button>
+                                        </form>
+                                    </div>
+                                @endauth
                             </article>
                         @endforeach
                     </div>

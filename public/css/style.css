@@ -216,6 +216,30 @@ img {
     color: var(--lima);
 }
 
+/* Con @auth y @guest ahora hay dos bloques seguidos en el navbar.
+   Solo el primero debe empujarse a la derecha; el resto va con separación normal. */
+.nav-item + .nav-item,
+.nav-item + .form-logout {
+    margin-left: 22px;
+}
+
+.form-logout {
+    margin: 0;
+}
+
+/* "Cerrar sesión" es un <button> porque el logout viaja por POST,
+   pero tiene que verse igual que los enlaces del navbar. */
+.nav-boton {
+    background: none;
+    border: none;
+    padding: 4px 2px;
+    margin: 0;
+    color: inherit;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
 /* Carrito: botón redondo con contador */
 .nav-carrito {
     position: relative;

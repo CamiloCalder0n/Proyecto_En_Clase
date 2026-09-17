@@ -25,7 +25,7 @@
 
                 {{-- Resumen de errores: aparece solo si la validacion del ProductRequest fallo --}}
                 @if ($errors->any())
-                    <div class="aviso">
+                    <div class="aviso aviso-error">
                         <strong>Revisa el formulario:</strong> hay
                         {{ $errors->count() }} {{ $errors->count() === 1 ? 'campo' : 'campos' }} por corregir.
                     </div>
@@ -108,17 +108,31 @@
                         </div>
                     </div>
 
-                    <div class="campo">
-                        <label for="url">URL de la imagen</label>
-                        <input type="url" id="url" name="url"
-                               class="{{ $errors->has('url') ? 'con-error' : '' }}"
-                               value="{{ old('url') }}"
-                               placeholder="https://ejemplo.com/imagen-del-producto.jpg">
-                        @error('url')
-                            <small class="campo-error">{{ $message }}</small>
-                        @else
-                            <span class="ayuda">Usa una imagen cuadrada de al menos 600x600 píxeles.</span>
-                        @enderror
+                    <div class="fila-campos">
+                        <div class="campo">
+                            <label for="url">URL de la imagen</label>
+                            <input type="url" id="url" name="url"
+                                   class="{{ $errors->has('url') ? 'con-error' : '' }}"
+                                   value="{{ old('url') }}"
+                                   placeholder="https://ejemplo.com/imagen-del-producto.jpg">
+                            @error('url')
+                                <small class="campo-error">{{ $message }}</small>
+                            @else
+                                <span class="ayuda">Usa una imagen cuadrada de al menos 600x600 píxeles.</span>
+                            @enderror
+                        </div>
+
+                        <div class="campo">
+                            <label for="rating">Calificación inicial (0 a 5)</label>
+                            <input type="number" id="rating" name="rating"
+                                   class="{{ $errors->has('rating') ? 'con-error' : '' }}"
+                                   value="{{ old('rating') }}" min="0" max="5" step="0.1" placeholder="4.5">
+                            @error('rating')
+                                <small class="campo-error">{{ $message }}</small>
+                            @else
+                                <span class="ayuda">Opcional. Si lo dejas vacío arranca en 0 estrellas.</span>
+                            @enderror
+                        </div>
                     </div>
 
                     <div class="acciones-form">

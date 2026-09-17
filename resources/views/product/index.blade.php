@@ -17,7 +17,9 @@
             {{-- Barra superior de resultados y orden --}}
             <div class="barra-resultados">
                 <p class="conteo-resultados">
-                
+                    <strong>{{ $products->total() }}</strong>
+                    {{ $products->total() === 1 ? 'producto' : 'productos' }} en el catálogo
+                    &middot; mostrando {{ $products->firstItem() }}-{{ $products->lastItem() }}
                 </p>
                 <div class="orden">
                     <label for="orden">Ordenar por:</label>
@@ -108,21 +110,28 @@
                                     <p class="stock-ok">En stock ({{ $producto['stock'] }} disponibles)</p>
                                 @endif
 
-                                <a href="{{ url('/product/'.$producto['id']) }}">
+                                <a href="{{ route('product.show', $producto) }}">
                                     <button class="btn-card" type="button" style="margin-top:10px;">Ver detalle</button>
                                 </a>
+
+                                {{-- Acciones de administración del producto --}}
+                                <div class="acciones-card">
+                                    <a href="{{ route('product.edit', $producto) }}" class="btn-accion">Editar</a>
+
+                                    {{-- Un enlace no puede enviar DELETE: toca un formulario con @method --}}
+                                    <form action="{{ route('product.destroy', $producto) }}" method="POST"
+                                          onsubmit="return confirm('¿Eliminar &quot;{{ $producto->name }}&quot;? Esta acción no se puede deshacer.')">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-accion btn-accion-borrar">Eliminar</button>
+                                    </form>
+                                </div>
                             </article>
                         @endforeach
                     </div>
 
-                    {{-- Paginación decorativa --}}
-                    <div class="paginacion">
-                        <span>&laquo;</span>
-                        <span class="actual">1</span>
-                        <a href="{{ url('/product') }}">2</a>
-                        <a href="{{ url('/product') }}">3</a>
-                        <a href="{{ url('/product') }}">&raquo;</a>
-                    </div>
+                    {{-- Paginación real, con la plantilla propia que usa la clase .paginacion --}}
+                    {{ $products->links('vendor.pagination.techzone') }}
                 </section>
 
             </div>

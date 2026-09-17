@@ -687,6 +687,47 @@ img {
     background-color: var(--violeta);
 }
 
+/* Acciones de administración dentro de la tarjeta (editar / eliminar) */
+.acciones-card {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.acciones-card form {
+    flex: 1;
+    margin: 0;
+}
+
+.btn-accion {
+    display: block;
+    flex: 1;
+    text-align: center;
+    padding: 8px 10px;
+    border: 1px solid var(--borde);
+    border-radius: 999px;
+    background-color: var(--blanco);
+    color: var(--texto);
+    font-size: 12.5px;
+    font-weight: 650;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    transition: border-color .15s ease, color .15s ease, background-color .15s ease;
+}
+
+.btn-accion:hover {
+    border-color: var(--violeta);
+    color: var(--violeta);
+    background-color: var(--violeta-suave);
+}
+
+.btn-accion-borrar:hover {
+    border-color: var(--rojo);
+    color: var(--rojo);
+    background-color: #fdeeee;
+}
+
 /* Banner de ofertas del home */
 .banner-oferta {
     margin-top: 56px;
@@ -901,6 +942,12 @@ img {
 .paginacion a:hover {
     border-color: var(--violeta);
     color: var(--violeta);
+}
+
+/* Flechas y puntos suspensivos sin destino (primera o última página) */
+.paginacion .deshabilitado {
+    color: var(--texto-suave);
+    opacity: .5;
 }
 
 .paginacion .actual {
@@ -1259,6 +1306,17 @@ img {
 .btn-cancelar:hover {
     background-color: var(--fondo);
     border-color: var(--texto-suave);
+}
+
+/* Variante roja del aviso, para el resumen de errores de validación */
+.aviso-error {
+    background-color: #fdeeee;
+    border-left-color: var(--rojo);
+    color: #8c1f22;
+}
+
+.aviso-error code {
+    background-color: rgba(229, 72, 77, .14);
 }
 
 /* Errores de validación devueltos por el ProductRequest */

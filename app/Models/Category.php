@@ -12,5 +12,15 @@ class Category extends Model
     protected $table = 'table_categories';
     protected $primaryKey = 'id';
 
+    protected $fillable = [
+        'name',
+        'description',
+    ];
+
+    // El lado opuesto de Product::category(): una categoria tiene muchos productos.
+    public function products()
+    {
+        return $this->hasMany(Product::class);
+    }
 
 }
